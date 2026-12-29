@@ -553,6 +553,14 @@
         <span>كيلوات سحب البير: <strong id="wellDisplayKwh">0 كيلو</strong></span>
         <span>مجموع سعر البير: <strong id="wellDisplayCost">0</strong></span>
       </div>
+      <div class="summary-bar" style="margin-top: 8px; gap: 10px;">
+        <div style="display: flex; align-items: center; gap: 6px;">
+          <label for="wellAptsCount" style="margin: 0; white-space: nowrap;">عدد الشقق:</label>
+          <input type="number" id="wellAptsCount" inputmode="decimal" step="any" min="1" placeholder="4"
+            style="width: 64px; padding: 6px 8px; font-size: 0.95rem;" />
+        </div>
+        <span>نصيب الشقة من البير: <strong id="wellPerAptShare">0</strong></span>
+      </div>
     </section>
 
     <!-- خامساً: النتائج -->
@@ -628,6 +636,7 @@
     function createDefaultState() {
       return {
         pricePerKwh: '6',
+        wellAptsCount: '4',
         mainBefore: '',
         mainAfter: '',
         apartments: {
@@ -653,6 +662,7 @@
         const def = createDefaultState();
         return {
           pricePerKwh: parsed.pricePerKwh ?? def.pricePerKwh,
+          wellAptsCount: parsed.wellAptsCount ?? def.wellAptsCount,
           mainBefore: parsed.mainBefore ?? '',
           mainAfter: parsed.mainAfter ?? '',
           apartments: { ...def.apartments, ...(parsed.apartments || {}) },
@@ -1008,12 +1018,20 @@
 
     // Bind top-level inputs
     const priceInput = document.getElementById('pricePerKwh');
+    const wellAptsCountInput = document.getElementById('wellAptsCount');
     const mainBeforeInput = document.getElementById('mainBefore');
     const mainAfterInput = document.getElementById('mainAfter');
 
     priceInput.value = state.pricePerKwh;
+    wellAptsCountInput.value = state.wellAptsCount;
     mainBeforeInput.value = state.mainBefore;
     mainAfterInput.value = state.mainAfter;
+
+    wellAptsCountInput.addEventListener('input', (e) => {
+      state.wellAptsCount = e.target.value;
+      saveState();
+      calculateAndRender();
+    });
 
     priceInput.addEventListener('input', (e) => {
       state.pricePerKwh = e.target.value;
