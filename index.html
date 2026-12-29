@@ -549,6 +549,10 @@
           <span id="wellTotalCost">0</span>
         </div>
       </div>
+      <div class="summary-bar" style="margin-top: 10px;">
+        <span>كيلوات سحب البير: <strong id="wellDisplayKwh">0 كيلو</strong></span>
+        <span>مجموع سعر البير: <strong id="wellDisplayCost">0</strong></span>
+      </div>
     </section>
 
     <!-- خامساً: النتائج -->
@@ -718,8 +722,8 @@
             <div class="field-group three">
               <div class="field">
                 <label>كيلو مسحوب</label>
-                <input type="number" id="mohammed-kwh-input" readonly
-                  style="background: #e2e8f0; color: var(--text); cursor: default;" value="0" />
+                <input type="number" id="mohammed-kwh-input" inputmode="decimal" step="any" placeholder="0"
+                  data-apt="${name}" data-field="kwh" value="${state.apartments[name].kwh ?? ''}" />
               </div>
               <div class="field">
                 <label>سعر الكيلو</label>
@@ -878,7 +882,7 @@
       });
 
       const mohammedData = state.apartments['محمد'];
-      const mohammedKwh = round2(mainKwh - sum4AptsKwh - wellTotalKwh);
+      const mohammedKwh = round2(toNum(mohammedData.kwh));
       const mohammedPriceRaw = mohammedData.pricePerKwh;
       const mohammedPrice = (mohammedPriceRaw !== undefined && mohammedPriceRaw !== '') ? toNum(mohammedPriceRaw) : price;
       const mohammedElec = round2(mohammedKwh * mohammedPrice);
@@ -937,10 +941,6 @@
         stats.classList.toggle('negative', isNeg);
 
         badge.textContent = `${fmt(res.kwh)} كيلو - السعر ${fmt(res.elecCost)}`;
-        if (name === 'محمد') {
-          const mohInput = document.getElementById('mohammed-kwh-input');
-          if (mohInput) mohInput.value = fmt(res.kwh);
-        }
         document.getElementById(`apt-elec-${name}`).textContent = fmt(res.elecCost);
         document.getElementById(`apt-total-${name}`).textContent = fmt(res.total);
       });
@@ -965,6 +965,8 @@
       document.getElementById('wellTotalKwh').textContent = `${fmt(data.wellTotalKwh)} كيلو`;
       document.getElementById('wellTotalMinutes').textContent = formatMinutesArabic(data.wellTotalMins);
       document.getElementById('wellTotalCost').textContent = fmt(data.wellTotalCost);
+      document.getElementById('wellDisplayKwh').textContent = `${fmt(data.wellTotalKwh)} كيلو`;
+      document.getElementById('wellDisplayCost').textContent = fmt(data.wellTotalCost);
 
       // Results table
       const tbody = document.getElementById('resultsTableBody');
