@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>حاسبة الكهرباء والمياه وبئر الماء</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-light: #ccfbf1;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --radius: 14px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px 12px 48px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      font-size: 16px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      text-align: center;
+      padding: 8px 4px 4px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      border: 1px solid #e2e8f0;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid var(--primary-light);
+      padding-bottom: 8px;
+    }
+
+    .field-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-group.single {
+      grid-template-columns: 1fr;
+    }
+
+    .field-group.three {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 12px 10px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      color: var(--text);
+      text-align: center;
+      transition: border-color 0.15s, background 0.15s;
+      -moz-appearance: textfield;
+    }
+
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .summary-bar {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .summary-bar.negative {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+
+    .alert-box {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1.5px solid var(--danger-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .alert-box.show {
+      display: flex;
+    }
+
+    .apt-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #fafbfc;
+    }
+
+    .apt-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .apt-card.negative {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .apt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .apt-name {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .apt-badge {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary-light);
+      color: var(--primary-hover);
+    }
+
+    .apt-badge.negative {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .apt-stats {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: var(--muted);
+      font-weight: 600;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    .apt-stats span strong {
+      color: var(--text);
+    }
+
+    .apt-stats.negative span strong {
+      color: var(--danger);
+    }
+
+    .well-row {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fafbfc;
+    }
+
+    .well-row.negative {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .well-row-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .well-row-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+
+    .btn-delete {
+      background: #fee2e2;
+      color: var(--danger);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-delete:active {
+      opacity: 0.8;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-whatsapp {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn-danger-outline {
+      background: #ffffff;
+      color: var(--danger);
+      border: 1.5px solid var(--danger-border);
+    }
+
+    .well-totals {
+      margin-top: 12px;
+      padding: 12px;
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .well-totals-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 0 -4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 10px 6px;
+      text-align: center;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    td:first-child, th:first-child {
+      text-align: right;
+      font-weight: 700;
+    }
+
+    tr.negative td {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .results-summary {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      font-size: 0.95rem;
+    }
+
+    .results-summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+    }
+
+    .results-summary-row.grand-total {
+      border-top: 2px solid #cbd5e1;
+      padding-top: 8px;
+      margin-top: 4px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .actions-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1e293b;
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transition: transform 0.25s, opacity 0.25s;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 2000;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      text-align: center;
+    }
+
+    .modal-box p {
+      margin: 0 0 18px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>حاسبة الكهرباء والمياه</h1>
+      <p>حساب فوري للشقق وبئر الماء مع حفظ تلقائي</p>
+    </header>
+
+    <div id="globalAlert" class="alert-box">
+      <span>⚠️</span>
+      <span id="globalAlertText">في غلط بالقراءات: توجد قيمة كيلوات بالسالب!</span>
+    </div>
+
+    <!-- أولاً: إعدادات -->
+    <section class="card">
+      <h2 class="section-title">إعدادات</h2>
+      <div class="field-group single">
+        <div class="field">
+          <label for="pricePerKwh">سعر الكيلو</label>
+          <input type="number" id="pricePerKwh" inputmode="decimal" step="any" placeholder="6" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ثانياً: الساعة الأم -->
+    <section class="card">
+      <h2 class="section-title">الساعة الأم</h2>
+      <div class="field-group">
+        <div class="field">
+          <label for="mainBefore">قراءة قبل</label>
+          <input type="number" id="mainBefore" inputmode="decimal" step="any" placeholder="0" />
+        </div>
+        <div class="field">
+          <label for="mainAfter">قراءة بعد</label>
+          <input type="number" id="mainAfter" inputmode="decimal" step="any" placeholder="0" />
+        </div>
+      </div>
+      <div id="mainSummary" class="summary-bar" style="flex-direction: column; align-items: stretch; gap: 6px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span>توتل الكيلوات:</span>
+          <span id="mainTotalKwh">0 كيلو</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span>توتل السعر:</span>
+          <span id="mainTotalCost">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ثالثاً: الشقق -->
+    <section class="card">
+      <h2 class="section-title">الشقق</h2>
+      <div id="apartmentsContainer"></div>
+    </section>
+
+    <!-- رابعاً: ساعة البير -->
+    <section class="card">
+      <h2 class="section-title">ساعة البير</h2>
+      <div id="wellContainer"></div>
+      <button type="button" id="addWellBtn" class="btn btn-secondary" style="margin-top: 8px;">
+        + إضافة قراءة بير
+      </button>
+      <div class="well-totals">
+        <div class="well-totals-row">
+          <span>مجموع كيلوات البير:</span>
+          <span id="wellTotalKwh">0 كيلو</span>
+        </div>
+        <div class="well-totals-row">
+          <span>مجموع دقائق السحب:</span>
+          <span id="wellTotalMinutes">0 دقيقة</span>
+        </div>
+        <div class="well-totals-row">
+          <span>مبلغ سحب البير:</span>
+          <span id="wellTotalCost">0</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- خامساً: النتائج -->
+    <section class="card">
+      <h2 class="section-title">النتائج</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الشقة</th>
+              <th>كيلوات</th>
+              <th>الكهربا</th>
+              <th>المية</th>
+              <th>المطلوب</th>
+            </tr>
+          </thead>
+          <tbody id="resultsTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="results-summary">
+        <div class="results-summary-row">
+          <span>توتل الكيلوات (الساعة الأم):</span>
+          <span id="resMainKwh">0 كيلو</span>
+        </div>
+        <div class="results-summary-row">
+          <span>البير (كيلوات / دقائق / مبلغ):</span>
+          <span id="resWellSummary">0 كيلو | 0 دقيقة | 0</span>
+        </div>
+        <div class="results-summary-row grand-total">
+          <span>مجموع المطلوب من الشقق الـ 5:</span>
+          <span id="resGrandTotal">0</span>
+        </div>
+        <div id="resDiffRow" class="results-summary-row" style="margin-top: 4px; padding: 8px 10px; border-radius: 8px;">
+          <span>فحص الفرق (الأم - الشقق - البير):</span>
+          <span id="resDiffValue">0 كيلو</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- سادساً: أزرار -->
+    <section class="card">
+      <div class="actions-stack">
+        <button type="button" id="copyWhatsappBtn" class="btn btn-whatsapp">
+          نسخ النتيجة للواتساب
+        </button>
+        <button type="button" id="newMonthBtn" class="btn btn-danger-outline">
+          ترحيل لشهر جديد
+        </button>
+        <button type="button" id="clearAllBtn" class="btn btn-danger-outline">
+          🗑️ تفريغ البيانات بالكامل
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <div id="clearConfirmModal" class="modal-overlay">
+    <div class="modal-box">
+      <p>متأكد؟ رح تنمسح كل البيانات</p>
+      <div class="modal-actions">
+        <button type="button" id="confirmClearYes" class="btn btn-danger">نعم، فرّغ</button>
+        <button type="button" id="confirmClearNo" class="btn btn-secondary">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">تم النسخ!</div>
+
+  <script>
+    const STORAGE_KEY = 'elec_water_well_calc_v1';
+    const ALL_APTS = ['أهلي', 'علاء', 'بهاء', 'إسلام', 'محمد'];
+
+    function createDefaultState() {
+      return {
+        pricePerKwh: '6',
+        mainBefore: '',
+        mainAfter: '',
+        apartments: {
+          'أهلي': { before: '', after: '', water: '' },
+          'علاء': { before: '', after: '', water: '' },
+          'بهاء': { before: '', after: '', water: '' },
+          'إسلام': { before: '', after: '', water: '' },
+          'محمد': { pricePerKwh: '', water: '' }
+        },
+        wellReadings: [
+          { before: '', after: '', minsPerKwh: '20' }
+        ]
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        return {
+          pricePerKwh: parsed.pricePerKwh ?? def.pricePerKwh,
+          mainBefore: parsed.mainBefore ?? '',
+          mainAfter: parsed.mainAfter ?? '',
+          apartments: { ...def.apartments, ...(parsed.apartments || {}) },
+          wellReadings: Array.isArray(parsed.wellReadings) && parsed.wellReadings.length > 0
+            ? parsed.wellReadings
+            : def.wellReadings
+        };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function toNum(val) {
+      if (val === '' || val === null || val === undefined) return 0;
+      const n = parseFloat(val);
+      return isNaN(n) ? 0 : n;
+    }
+
+    function round2(n) {
+      return Math.round((n + Number.EPSILON) * 100) / 100;
+    }
+
+    function fmt(n) {
+      const r = round2(n);
+      return Number.isInteger(r) ? r.toString() : r.toString();
+    }
+
+    function formatMinutesArabic(totalMins) {
+      const m = round2(totalMins);
+      if (m <= 0) return '0 دقيقة';
+      const wholeMins = Math.round(m);
+      const hours = Math.floor(wholeMins / 60);
+      const remMins = wholeMins % 60;
+      if (hours === 0) return `${fmt(m)} دقيقة`;
+      const hourText = hours === 1 ? 'ساعة' : hours === 2 ? 'ساعتين' : `${hours} ساعات`;
+      if (remMins === 0) return `${fmt(m)} دقيقة (${hourText})`;
+      return `${fmt(m)} دقيقة (${hourText} و${remMins} دقيقة)`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    // Render apartments inputs once, then update values & computed labels
+    function buildApartmentsUI() {
+      const container = document.getElementById('apartmentsContainer');
+      container.innerHTML = '';
+
+      ALL_APTS.forEach((name) => {
+        const card = document.createElement('div');
+        card.className = 'apt-card';
+        card.id = `apt-card-${name}`;
+
+        if (name === 'محمد') {
+          card.innerHTML = `
+            <div class="apt-header">
+              <span class="apt-name">${name}</span>
+              <span class="apt-badge" id="apt-kwh-badge-${name}">0 كيلو</span>
+            </div>
+            <div class="field-group three">
+              <div class="field">
+                <label>كيلو مسحوب</label>
+                <input type="number" id="mohammed-kwh-input" readonly
+                  style="background: #e2e8f0; color: var(--text); cursor: default;" value="0" />
+              </div>
+              <div class="field">
+                <label>سعر الكيلو</label>
+                <input type="number" id="mohammed-price-input" inputmode="decimal" step="any" placeholder="30"
+                  data-apt="${name}" data-field="pricePerKwh" value="${(state.apartments[name].pricePerKwh !== undefined && state.apartments[name].pricePerKwh !== '') ? state.apartments[name].pricePerKwh : state.pricePerKwh}" />
+              </div>
+              <div class="field">
+                <label>مية</label>
+                <input type="number" inputmode="decimal" step="any" placeholder="0"
+                  data-apt="${name}" data-field="water" value="${state.apartments[name].water ?? ''}" />
+              </div>
+            </div>
+            <div class="apt-stats" id="apt-stats-${name}">
+              <span>الكهربا: <strong id="apt-elec-${name}">0</strong></span>
+              <span>المطلوب: <strong id="apt-total-${name}">0</strong></span>
+            </div>
+          `;
+        } else {
+          card.innerHTML = `
+            <div class="apt-header">
+              <span class="apt-name">${name}</span>
+              <span class="apt-badge" id="apt-kwh-badge-${name}">0 كيلو</span>
+            </div>
+            <div class="field-group three">
+              <div class="field">
+                <label>قبل</label>
+                <input type="number" inputmode="decimal" step="any" placeholder="0"
+                  data-apt="${name}" data-field="before" value="${state.apartments[name].before ?? ''}" />
+              </div>
+              <div class="field">
+                <label>بعد</label>
+                <input type="number" inputmode="decimal" step="any" placeholder="0"
+                  data-apt="${name}" data-field="after" value="${state.apartments[name].after ?? ''}" />
+              </div>
+              <div class="field">
+                <label>مية</label>
+                <input type="number" inputmode="decimal" step="any" placeholder="0"
+                  data-apt="${name}" data-field="water" value="${state.apartments[name].water ?? ''}" />
+              </div>
+            </div>
+            <div class="apt-stats" id="apt-stats-${name}">
+              <span>الكهربا: <strong id="apt-elec-${name}">0</strong></span>
+              <span>المطلوب: <strong id="apt-total-${name}">0</strong></span>
+            </div>
+          `;
+        }
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll('input').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          const apt = e.target.dataset.apt;
+          const field = e.target.dataset.field;
+          state.apartments[apt][field] = e.target.value;
+          saveState();
+          calculateAndRender();
+        });
+      });
+    }
+
+    function buildWellUI() {
+      const container = document.getElementById('wellContainer');
+      container.innerHTML = '';
+
+      state.wellReadings.forEach((reading, idx) => {
+        const row = document.createElement('div');
+        row.className = 'well-row';
+        row.id = `well-row-${idx}`;
+        row.innerHTML = `
+          <div class="well-row-header">
+            <span class="well-row-title">قراءة #${idx + 1}</span>
+            <button type="button" class="btn-delete" data-idx="${idx}">حذف</button>
+          </div>
+          <div class="field-group three">
+            <div class="field">
+              <label>قبل</label>
+              <input type="number" inputmode="decimal" step="any" placeholder="0"
+                data-well-idx="${idx}" data-field="before" value="${reading.before ?? ''}" />
+            </div>
+            <div class="field">
+              <label>بعد</label>
+              <input type="number" inputmode="decimal" step="any" placeholder="0"
+                data-well-idx="${idx}" data-field="after" value="${reading.after ?? ''}" />
+            </div>
+            <div class="field">
+              <label>دقائق الكيلو</label>
+              <input type="number" inputmode="decimal" step="any" placeholder="20"
+                data-well-idx="${idx}" data-field="minsPerKwh" value="${reading.minsPerKwh ?? '20'}" />
+            </div>
+          </div>
+          <div class="apt-stats" id="well-stats-${idx}">
+            <span>الكيلوات: <strong id="well-kwh-${idx}">0</strong></span>
+            <span>دقائق السحب: <strong id="well-mins-${idx}">0</strong></span>
+            <span>السعر: <strong id="well-cost-${idx}">0</strong></span>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      container.querySelectorAll('input').forEach((inp) => {
+        inp.addEventListener('input', (e) => {
+          const idx = parseInt(e.target.dataset.wellIdx, 10);
+          const field = e.target.dataset.field;
+          state.wellReadings[idx][field] = e.target.value;
+          saveState();
+          calculateAndRender();
+        });
+      });
+
+      container.querySelectorAll('.btn-delete').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const idx = parseInt(e.target.dataset.idx, 10);
+          if (state.wellReadings.length === 1) {
+            state.wellReadings[0] = { before: '', after: '', minsPerKwh: '20' };
+          } else {
+            state.wellReadings.splice(idx, 1);
+          }
+          saveState();
+          buildWellUI();
+          calculateAndRender();
+        });
+      });
+    }
+
+    function computeAll() {
+      const price = toNum(state.pricePerKwh);
+      const mainKwh = round2(toNum(state.mainAfter) - toNum(state.mainBefore));
+
+      let wellTotalKwh = 0;
+      let wellTotalMins = 0;
+      const wellResults = state.wellReadings.map((r) => {
+        const kwh = round2(toNum(r.after) - toNum(r.before));
+        const minsPerKwh = toNum(r.minsPerKwh);
+        const mins = round2(kwh * minsPerKwh);
+        const cost = round2(kwh * price);
+        wellTotalKwh = round2(wellTotalKwh + kwh);
+        wellTotalMins = round2(wellTotalMins + mins);
+        return { kwh, minsPerKwh, mins, cost };
+      });
+
+      const wellTotalCost = round2(wellTotalKwh * price);
+      const wellShare = round2(wellTotalCost / 5);
+
+      let sum4AptsKwh = 0;
+      const aptResults = {};
+      const otherApts = ['أهلي', 'علاء', 'بهاء', 'إسلام'];
+
+      otherApts.forEach((name) => {
+        const d = state.apartments[name];
+        const kwh = round2(toNum(d.after) - toNum(d.before));
+        const elecCost = round2(kwh * price);
+        const waterCost = round2(toNum(d.water));
+        const total = round2(elecCost + waterCost);
+        sum4AptsKwh = round2(sum4AptsKwh + kwh);
+        aptResults[name] = { kwh, elecCost, waterCost, total };
+      });
+
+      const mohammedData = state.apartments['محمد'];
+      const mohammedKwh = round2(mainKwh - sum4AptsKwh - wellTotalKwh);
+      const mohammedPriceRaw = mohammedData.pricePerKwh;
+      const mohammedPrice = (mohammedPriceRaw !== undefined && mohammedPriceRaw !== '') ? toNum(mohammedPriceRaw) : price;
+      const mohammedElec = round2(mohammedKwh * mohammedPrice);
+      const mohammedWater = round2(toNum(mohammedData.water));
+      const mohammedTotal = round2(mohammedElec + mohammedWater);
+      aptResults['محمد'] = {
+        kwh: mohammedKwh,
+        elecCost: mohammedElec,
+        waterCost: mohammedWater,
+        total: mohammedTotal
+      };
+
+      const kwhDiff = round2(mainKwh - (sum4AptsKwh + mohammedKwh + wellTotalKwh));
+
+      let grandTotal = 0;
+      ALL_APTS.forEach((name) => {
+        grandTotal = round2(grandTotal + aptResults[name].total);
+      });
+
+      return {
+        price,
+        mainKwh,
+        aptResults,
+        wellResults,
+        wellTotalKwh,
+        wellTotalMins,
+        wellTotalCost,
+        wellShare,
+        kwhDiff,
+        grandTotal
+      };
+    }
+
+    function calculateAndRender() {
+      const data = computeAll();
+      let hasNegativeApt = false;
+
+      // Main meter
+      const mainSummary = document.getElementById('mainSummary');
+      document.getElementById('mainTotalKwh').textContent = `${fmt(data.mainKwh)} كيلو`;
+      document.getElementById('mainTotalCost').textContent = fmt(round2(data.mainKwh * data.price));
+      mainSummary.classList.toggle('negative', data.mainKwh < 0);
+
+      // Apartments
+      ALL_APTS.forEach((name) => {
+        const res = data.aptResults[name];
+        const isNeg = res.kwh < 0;
+        if (isNeg) hasNegativeApt = true;
+
+        const card = document.getElementById(`apt-card-${name}`);
+        const badge = document.getElementById(`apt-kwh-badge-${name}`);
+        const stats = document.getElementById(`apt-stats-${name}`);
+
+        card.classList.toggle('negative', isNeg);
+        badge.classList.toggle('negative', isNeg);
+        stats.classList.toggle('negative', isNeg);
+
+        badge.textContent = `${fmt(res.kwh)} كيلو - السعر ${fmt(res.elecCost)}`;
+        if (name === 'محمد') {
+          const mohInput = document.getElementById('mohammed-kwh-input');
+          if (mohInput) mohInput.value = fmt(res.kwh);
+        }
+        document.getElementById(`apt-elec-${name}`).textContent = fmt(res.elecCost);
+        document.getElementById(`apt-total-${name}`).textContent = fmt(res.total);
+      });
+
+      // Global alert
+      const alertBox = document.getElementById('globalAlert');
+      alertBox.classList.toggle('show', hasNegativeApt || data.mainKwh < 0);
+
+      // Well readings
+      data.wellResults.forEach((w, idx) => {
+        const row = document.getElementById(`well-row-${idx}`);
+        const stats = document.getElementById(`well-stats-${idx}`);
+        if (!row) return;
+        const isNeg = w.kwh < 0;
+        row.classList.toggle('negative', isNeg);
+        stats.classList.toggle('negative', isNeg);
+        document.getElementById(`well-kwh-${idx}`).textContent = fmt(w.kwh);
+        document.getElementById(`well-mins-${idx}`).textContent = fmt(w.mins);
+        document.getElementById(`well-cost-${idx}`).textContent = fmt(w.cost);
+      });
+
+      document.getElementById('wellTotalKwh').textContent = `${fmt(data.wellTotalKwh)} كيلو`;
+      document.getElementById('wellTotalMinutes').textContent = formatMinutesArabic(data.wellTotalMins);
+      document.getElementById('wellTotalCost').textContent = fmt(data.wellTotalCost);
+
+      // Results table
+      const tbody = document.getElementById('resultsTableBody');
+      tbody.innerHTML = '';
+      ALL_APTS.forEach((name) => {
+        const res = data.aptResults[name];
+        const tr = document.createElement('tr');
+        if (res.kwh < 0) tr.className = 'negative';
+        tr.innerHTML = `
+          <td>${name}</td>
+          <td>${fmt(res.kwh)}</td>
+          <td>${fmt(res.elecCost)}</td>
+          <td>${fmt(res.waterCost)}</td>
+          <td><strong>${fmt(res.total)}</strong></td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('resMainKwh').textContent = `${fmt(data.mainKwh)} كيلو`;
+      document.getElementById('resWellSummary').textContent =
+        `${fmt(data.wellTotalKwh)} كيلو | ${formatMinutesArabic(data.wellTotalMins)} | ${fmt(data.wellTotalCost)}`;
+      document.getElementById('resGrandTotal').textContent = fmt(data.grandTotal);
+
+      const diffRow = document.getElementById('resDiffRow');
+      const diffVal = document.getElementById('resDiffValue');
+      const hasDiff = data.kwhDiff !== 0;
+      if (hasDiff) {
+        diffRow.style.background = 'var(--danger-bg)';
+        diffRow.style.color = 'var(--danger)';
+        diffRow.style.border = '1px solid var(--danger-border)';
+        diffVal.textContent = `${fmt(data.kwhDiff)} كيلو (في فرق بالقراءات!)`;
+      } else {
+        diffRow.style.background = '#f0fdfa';
+        diffRow.style.color = 'var(--primary)';
+        diffRow.style.border = '1px solid #99f6e4';
+        diffVal.textContent = '0 كيلو (مطابق)';
+      }
+    }
+
+    // Bind top-level inputs
+    const priceInput = document.getElementById('pricePerKwh');
+    const mainBeforeInput = document.getElementById('mainBefore');
+    const mainAfterInput = document.getElementById('mainAfter');
+
+    priceInput.value = state.pricePerKwh;
+    mainBeforeInput.value = state.mainBefore;
+    mainAfterInput.value = state.mainAfter;
+
+    priceInput.addEventListener('input', (e) => {
+      state.pricePerKwh = e.target.value;
+      if (state.apartments['محمد'].pricePerKwh === undefined || state.apartments['محمد'].pricePerKwh === '') {
+        const mohPriceEl = document.getElementById('mohammed-price-input');
+        if (mohPriceEl) mohPriceEl.value = e.target.value;
+      }
+      saveState();
+      calculateAndRender();
+    });
+
+    mainBeforeInput.addEventListener('input', (e) => {
+      state.mainBefore = e.target.value;
+      saveState();
+      calculateAndRender();
+    });
+
+    mainAfterInput.addEventListener('input', (e) => {
+      state.mainAfter = e.target.value;
+      saveState();
+      calculateAndRender();
+    });
+
+    // Add well reading
+    document.getElementById('addWellBtn').addEventListener('click', () => {
+      state.wellReadings.push({ before: '', after: '', minsPerKwh: '20' });
+      saveState();
+      buildWellUI();
+      calculateAndRender();
+    });
+
+    // Copy for WhatsApp
+    document.getElementById('copyWhatsappBtn').addEventListener('click', async () => {
+      const data = computeAll();
+      const lines = [];
+      lines.push('*حساب الكهرباء والمياه*');
+      lines.push('----------------');
+      ALL_APTS.forEach((name) => {
+        const r = data.aptResults[name];
+        lines.push(`${name}: كهربا ${fmt(r.elecCost)} (${fmt(r.kwh)} ك) | مية ${fmt(r.waterCost)} | المطلوب: *${fmt(r.total)}*`);
+      });
+      lines.push('----------------');
+      lines.push('*قراءات البير:*');
+      data.wellResults.forEach((w, idx) => {
+        lines.push(`قراءة ${idx + 1}: ${fmt(w.kwh)} كيلو | ${fmt(w.mins)} دقيقة | السعر: ${fmt(w.cost)}`);
+      });
+      lines.push(`مجموع البير: ${fmt(data.wellTotalKwh)} كيلو | ${formatMinutesArabic(data.wellTotalMins)} | المبلغ: *${fmt(data.wellTotalCost)}*`);
+
+      const text = lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('تم نسخ النتيجة للواتساب!');
+      } catch (err) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('تم نسخ النتيجة للواتساب!');
+      }
+    });
+
+    // Rollover to new month
+    document.getElementById('newMonthBtn').addEventListener('click', () => {
+      if (!confirm('هل أنت متأكد من الترحيل لشهر جديد؟\nستصبح قراءات (بعد) هي (قبل)، وتُصفّر المية، وتُمسح قراءات البير.')) {
+        return;
+      }
+
+      state.mainBefore = state.mainAfter || state.mainBefore;
+      state.mainAfter = '';
+
+      ALL_APTS.forEach((name) => {
+        const apt = state.apartments[name];
+        if (name !== 'محمد') {
+          apt.before = apt.after || apt.before;
+          apt.after = '';
+        }
+        apt.water = '';
+      });
+
+      state.wellReadings = [{ before: '', after: '', minsPerKwh: '20' }];
+
+      saveState();
+      mainBeforeInput.value = state.mainBefore;
+      mainAfterInput.value = '';
+      buildApartmentsUI();
+      buildWellUI();
+      calculateAndRender();
+      showToast('تم الترحيل للشهر الجديد');
+    });
+
+    // Clear all data with confirmation modal
+    const clearModal = document.getElementById('clearConfirmModal');
+
+    document.getElementById('clearAllBtn').addEventListener('click', () => {
+      clearModal.classList.add('show');
+    });
+
+    document.getElementById('confirmClearNo').addEventListener('click', () => {
+      clearModal.classList.remove('show');
+    });
+
+    clearModal.addEventListener('click', (e) => {
+      if (e.target === clearModal) {
+        clearModal.classList.remove('show');
+      }
+    });
+
+    document.getElementById('confirmClearYes').addEventListener('click', () => {
+      clearModal.classList.remove('show');
+
+      state.mainBefore = '';
+      state.mainAfter = '';
+
+      ALL_APTS.forEach((name) => {
+        const apt = state.apartments[name];
+        if (name !== 'محمد') {
+          apt.before = '';
+          apt.after = '';
+        }
+        apt.water = '';
+      });
+
+      state.wellReadings = [{ before: '', after: '', minsPerKwh: '20' }];
+
+      localStorage.removeItem(STORAGE_KEY);
+      saveState();
+
+      mainBeforeInput.value = '';
+      mainAfterInput.value = '';
+      buildApartmentsUI();
+      buildWellUI();
+      calculateAndRender();
+      showToast('تم تفريغ البيانات بالكامل');
+    });
+
+    // Initial render
+    buildApartmentsUI();
+    buildWellUI();
+    calculateAndRender();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
