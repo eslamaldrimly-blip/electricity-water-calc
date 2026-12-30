@@ -472,6 +472,80 @@
       background: var(--danger);
       color: #ffffff;
     }
+
+    .water-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+    }
+
+    .water-input-wrap input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .water-add-btn {
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0 10px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .water-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      min-width: 170px;
+      max-height: 220px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15);
+      z-index: 1500;
+      display: none;
+      flex-direction: column;
+      padding: 4px;
+    }
+
+    .water-dropdown.show {
+      display: flex;
+    }
+
+    .water-dropdown-item {
+      background: transparent;
+      border: none;
+      text-align: right;
+      padding: 9px 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .water-dropdown-item:hover,
+    .water-dropdown-item:active {
+      background: var(--primary-light);
+      color: var(--primary-hover);
+    }
+
+    .water-dropdown-item.well-share-opt {
+      color: var(--primary);
+      border-bottom: 1px solid #e2e8f0;
+      border-radius: 8px 8px 0 0;
+      margin-bottom: 2px;
+    }
   </style>
 </head>
 <body>
@@ -590,8 +664,16 @@
           <span>البير (كيلوات / دقائق / مبلغ):</span>
           <span id="resWellSummary">0 كيلو | 0 دقيقة | 0</span>
         </div>
+        <div class="results-summary-row">
+          <span>مجموع / كيلوات البير:</span>
+          <span id="resWellKwhCost">0 كيلو | 0</span>
+        </div>
+        <div class="results-summary-row">
+          <span>مجموع / كيلوات الكهرباء:</span>
+          <span id="resTotalElecCost">0</span>
+        </div>
         <div class="results-summary-row grand-total">
-          <span>المجموع / المطلوب الكلي:</span>
+          <span>المجموع / الكلي 💦+⚡ (<span id="resWaterElecBreakdown">0+0</span>):</span>
           <span id="resGrandTotal">0</span>
         </div>
         <div id="resDiffRow" class="results-summary-row" style="margin-top: 4px; padding: 8px 10px; border-radius: 8px;">
@@ -742,8 +824,12 @@
               </div>
               <div class="field">
                 <label>مية</label>
-                <input type="number" inputmode="decimal" step="any" placeholder="0"
-                  data-apt="${name}" data-field="water" value="${state.apartments[name].water ?? ''}" />
+                <div class="water-input-wrap">
+                  <input type="number" inputmode="decimal" step="any" placeholder="0"
+                    data-apt="${name}" data-field="water" value="${state.apartments[name].water ?? ''}" />
+                  <button type="button" class="water-add-btn" data-water-btn="${name}" aria-label="إضافة للمية">▼</button>
+                  <div class="water-dropdown" id="water-dropdown-${name}"></div>
+                </div>
               </div>
             </div>
             <div class="apt-stats" id="apt-stats-${name}">
@@ -770,8 +856,12 @@
               </div>
               <div class="field">
                 <label>مية</label>
-                <input type="number" inputmode="decimal" step="any" placeholder="0"
-                  data-apt="${name}" data-field="water" value="${state.apartments[name].water ?? ''}" />
+                <div class="water-input-wrap">
+                  <input type="number" inputmode="decimal" step="any" placeholder="0"
+                    data-apt="${name}" data-field="water" value="${state.apartments[name].water ?? ''}" />
+                  <button type="button" class="water-add-btn" data-water-btn="${name}" aria-label="إضافة للمية">▼</button>
+                  <div class="water-dropdown" id="water-dropdown-${name}"></div>
+                </div>
               </div>
             </div>
             <div class="apt-stats" id="apt-stats-${name}">
@@ -790,6 +880,41 @@
           state.apartments[apt][field] = e.target.value;
           saveState();
           calculateAndRender();
+        });
+      });
+
+      container.querySelectorAll('.water-add-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const apt = btn.dataset.waterBtn;
+          const dd = document.getElementById(`water-dropdown-${apt}`);
+          const isOpen = dd.classList.contains('show');
+          document.querySelectorAll('.water-dropdown.show').forEach((el) => el.classList.remove('show'));
+          if (!isOpen) {
+            const data = computeAll();
+            const aptsCount = toNum(state.wellAptsCount);
+            const perAptShare = aptsCount > 0 ? round2(data.wellTotalCost / aptsCount) : 0;
+            let itemsHtml = `<button type="button" class="water-dropdown-item well-share-opt" data-add-val="${perAptShare}">نصيب البير: ${fmt(perAptShare)}</button>`;
+            for (let i = 1; i <= 20; i++) {
+              itemsHtml += `<button type="button" class="water-dropdown-item" data-add-val="${i}">${i}</button>`;
+            }
+            dd.innerHTML = itemsHtml;
+            dd.querySelectorAll('.water-dropdown-item').forEach((item) => {
+              item.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                const addVal = toNum(item.dataset.addVal);
+                const curVal = toNum(state.apartments[apt].water);
+                const newVal = round2(curVal + addVal);
+                state.apartments[apt].water = fmt(newVal);
+                const inputEl = container.querySelector(`input[data-apt="${apt}"][data-field="water"]`);
+                if (inputEl) inputEl.value = state.apartments[apt].water;
+                dd.classList.remove('show');
+                saveState();
+                calculateAndRender();
+              });
+            });
+            dd.classList.add('show');
+          }
         });
       });
     }
@@ -907,8 +1032,12 @@
 
       const kwhDiff = round2(mainKwh - (sum4AptsKwh + mohammedKwh + wellTotalKwh));
 
+      let totalElecCost = 0;
+      let totalWaterCost = 0;
       let grandTotal = 0;
       ALL_APTS.forEach((name) => {
+        totalElecCost = round2(totalElecCost + aptResults[name].elecCost);
+        totalWaterCost = round2(totalWaterCost + aptResults[name].waterCost);
         grandTotal = round2(grandTotal + aptResults[name].total);
       });
 
@@ -922,6 +1051,8 @@
         wellTotalCost,
         wellShare,
         kwhDiff,
+        totalElecCost,
+        totalWaterCost,
         grandTotal
       };
     }
@@ -998,6 +1129,9 @@
       document.getElementById('resMainKwh').textContent = `${fmt(data.mainKwh)} كيلو`;
       document.getElementById('resWellSummary').textContent =
         `${fmt(data.wellTotalKwh)} كيلو | ${formatMinutesArabic(data.wellTotalMins)} | ${fmt(data.wellTotalCost)}`;
+      document.getElementById('resWellKwhCost').textContent = `${fmt(data.wellTotalKwh)} كيلو | ${fmt(data.wellTotalCost)}`;
+      document.getElementById('resTotalElecCost').textContent = fmt(data.totalElecCost);
+      document.getElementById('resWaterElecBreakdown').textContent = `${fmt(data.totalWaterCost)}+${fmt(data.totalElecCost)}`;
       document.getElementById('resGrandTotal').textContent = fmt(data.grandTotal);
 
       const diffRow = document.getElementById('resDiffRow');
@@ -1167,6 +1301,11 @@
       buildWellUI();
       calculateAndRender();
       showToast('تم تفريغ البيانات بالكامل');
+    });
+
+    // Close water dropdowns when clicking outside
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.water-dropdown.show').forEach((el) => el.classList.remove('show'));
     });
 
     // Initial render
