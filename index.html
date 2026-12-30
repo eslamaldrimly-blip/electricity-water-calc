@@ -1109,6 +1109,10 @@
       document.getElementById('wellDisplayKwh').textContent = `${fmt(data.wellTotalKwh)} كيلو`;
       document.getElementById('wellDisplayCost').textContent = fmt(data.wellTotalCost);
 
+      const aptsCount = toNum(state.wellAptsCount);
+      const perAptShare = aptsCount > 0 ? round2(data.wellTotalCost / aptsCount) : 0;
+      document.getElementById('wellPerAptShare').textContent = fmt(perAptShare);
+
       // Results table
       const tbody = document.getElementById('resultsTableBody');
       tbody.innerHTML = '';
