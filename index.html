@@ -1000,7 +1000,8 @@
       });
 
       const wellTotalCost = round2(wellTotalKwh * price);
-      const wellShare = round2(wellTotalCost / 5);
+      const aptsCount = toNum(state.wellAptsCount);
+      const wellShare = aptsCount > 0 ? round2(wellTotalCost / aptsCount) : 0;
 
       let sum4AptsKwh = 0;
       const aptResults = {};
@@ -1011,7 +1012,7 @@
         const kwh = round2(toNum(d.after) - toNum(d.before));
         const elecCost = round2(kwh * price);
         const waterCost = round2(toNum(d.water));
-        const total = round2(elecCost + waterCost);
+        const total = round2(elecCost + waterCost + wellShare);
         sum4AptsKwh = round2(sum4AptsKwh + kwh);
         aptResults[name] = { kwh, elecCost, waterCost, total };
       });
@@ -1022,7 +1023,7 @@
       const mohammedPrice = (mohammedPriceRaw !== undefined && mohammedPriceRaw !== '') ? toNum(mohammedPriceRaw) : price;
       const mohammedElec = round2(mohammedKwh * mohammedPrice);
       const mohammedWater = round2(toNum(mohammedData.water));
-      const mohammedTotal = round2(mohammedElec + mohammedWater);
+      const mohammedTotal = round2(mohammedElec + mohammedWater + wellShare);
       aptResults['محمد'] = {
         kwh: mohammedKwh,
         elecCost: mohammedElec,
