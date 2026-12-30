@@ -1,4 +1,4 @@
-const CACHE_NAME = 'elec-water-pwa-v5';
+const CACHE_NAME = 'elec-water-pwa-v6';
 const ASSETS = [
   './',
   './index.html',
