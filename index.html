@@ -500,6 +500,25 @@
       flex-shrink: 0;
     }
 
+    .water-step-btn {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0 9px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .water-step-btn:active {
+      background: #e2e8f0;
+    }
+
     .water-dropdown {
       position: absolute;
       top: calc(100% + 4px);
@@ -825,8 +844,10 @@
               <div class="field">
                 <label>مية</label>
                 <div class="water-input-wrap">
+                  <button type="button" class="water-step-btn" data-water-step="1" data-apt="${name}" aria-label="زيادة 1">+</button>
                   <input type="number" inputmode="decimal" step="any" placeholder="0"
                     data-apt="${name}" data-field="water" value="${state.apartments[name].water ?? ''}" />
+                  <button type="button" class="water-step-btn" data-water-step="-1" data-apt="${name}" aria-label="إنقاص 1">-</button>
                   <button type="button" class="water-add-btn" data-water-btn="${name}" aria-label="إضافة للمية">▼</button>
                   <div class="water-dropdown" id="water-dropdown-${name}"></div>
                 </div>
@@ -857,8 +878,10 @@
               <div class="field">
                 <label>مية</label>
                 <div class="water-input-wrap">
+                  <button type="button" class="water-step-btn" data-water-step="1" data-apt="${name}" aria-label="زيادة 1">+</button>
                   <input type="number" inputmode="decimal" step="any" placeholder="0"
                     data-apt="${name}" data-field="water" value="${state.apartments[name].water ?? ''}" />
+                  <button type="button" class="water-step-btn" data-water-step="-1" data-apt="${name}" aria-label="إنقاص 1">-</button>
                   <button type="button" class="water-add-btn" data-water-btn="${name}" aria-label="إضافة للمية">▼</button>
                   <div class="water-dropdown" id="water-dropdown-${name}"></div>
                 </div>
@@ -878,6 +901,20 @@
           const apt = e.target.dataset.apt;
           const field = e.target.dataset.field;
           state.apartments[apt][field] = e.target.value;
+          saveState();
+          calculateAndRender();
+        });
+      });
+
+      container.querySelectorAll('.water-step-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const apt = btn.dataset.apt;
+          const step = parseFloat(btn.dataset.waterStep);
+          const curVal = toNum(state.apartments[apt].water);
+          const newVal = Math.max(0, round2(curVal + step));
+          state.apartments[apt].water = fmt(newVal);
+          const inputEl = container.querySelector(`input[data-apt="${apt}"][data-field="water"]`);
+          if (inputEl) inputEl.value = state.apartments[apt].water;
           saveState();
           calculateAndRender();
         });
