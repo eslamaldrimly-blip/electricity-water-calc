@@ -1012,7 +1012,7 @@
         const kwh = round2(toNum(d.after) - toNum(d.before));
         const elecCost = round2(kwh * price);
         const waterCost = round2(toNum(d.water));
-        const total = round2(elecCost + waterCost + wellShare);
+        const total = round2(elecCost + waterCost);
         sum4AptsKwh = round2(sum4AptsKwh + kwh);
         aptResults[name] = { kwh, elecCost, waterCost, total };
       });
@@ -1023,7 +1023,7 @@
       const mohammedPrice = (mohammedPriceRaw !== undefined && mohammedPriceRaw !== '') ? toNum(mohammedPriceRaw) : price;
       const mohammedElec = round2(mohammedKwh * mohammedPrice);
       const mohammedWater = round2(toNum(mohammedData.water));
-      const mohammedTotal = round2(mohammedElec + mohammedWater + wellShare);
+      const mohammedTotal = round2(mohammedElec + mohammedWater);
       aptResults['محمد'] = {
         kwh: mohammedKwh,
         elecCost: mohammedElec,
